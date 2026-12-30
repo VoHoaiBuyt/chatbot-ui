@@ -52,3 +52,18 @@ Mở trình duyệt tại: `http://localhost:3000`.
 - Hỗ trợ giao diện Sáng / Tối, responsive trên máy tính, máy tính bảng và điện thoại.
 - Thông báo khi yêu cầu được chuyển tới nhân viên tư vấn của DT Food.
 - Không hiển thị nguồn RAG hay tên model trên giao diện demo.
+
+## Deploy lên Cloudflare Workers
+
+Repo đã kèm `wrangler.jsonc` và `worker/index.js` để phục vụ đồng thời giao diện tĩnh (SPA trong `dist/`) và các route proxy `/api/*` (`/api/health`, `/api/chat`, `/api/conversations/:id`) trên Cloudflare Workers. Server Node.js `server.mjs` vẫn giữ nguyên cho môi trường chạy cục bộ (`npm start`).
+
+Trên **Cloudflare Dashboard → Workers & Pages → `chatbot-ui`**:
+
+- **Settings → Build**:
+  - Build command: `npm run build`
+  - Deploy command: `npx wrangler deploy`
+- **Settings → Variables and Secrets**:
+  - `CHATBOT_API_URL`: URL công khai của backend DT Chatbot API.
+  - `CHATBOT_API_KEY` (**Secret**): API key xác thực với backend.
+
+Không ghi `CHATBOT_API_URL` hoặc `CHATBOT_API_KEY` trực tiếp vào `wrangler.jsonc`. Khi chạy thử bằng Wrangler ở máy cục bộ, hãy đặt chúng trong file `.dev.vars` (đã được thêm vào `.gitignore`).
